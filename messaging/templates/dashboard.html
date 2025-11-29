@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard – Healthline SMS{% endblock %}
+
+{% block content %}
+  <!-- Header / Welcome + Quick Actions -->
+  <section class="bg-white rounded-xl shadow p-6 mb-8 border border-gray-100">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">
+          Welcome, {{ staff.user.username }}!
+        </h2>
+        <p class="mt-1 text-gray-700">
+          <span class="font-semibold">Role:</span>
+          <span class="text-indigo-600">{{ staff.role|capfirst }}</span>
+          <span class="mx-2 text-gray-400">•</span>
+          <span class="font-semibold">Hospital:</span>
+          <span class="text-indigo-600">{{ staff.hospital.name }}</span>
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="{% url 'messaging:send_message' %}"
+           class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700">
+          <i class="fas fa-paper-plane mr-2"></i> Compose
+        </a>
+        <a href="{% url 'messaging:recipient_list' %}"
+           class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100">
+          <i class="fas fa-users mr-2"></i> Recipients
+        </a>
+        <a href="{% url 'messaging:message_logs' %}"
+           class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200">
+          <i class="fas fa-history mr-2"></i> Logs
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPI Cards (safe defaults) -->
+  <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-xl shadow p-6 border border-gray-100">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-medium text-gray-600">Total Messages Sent</h3>
+        <i class="fas fa-paper-plane text-indigo-500 text-xl"></i>
+      </div>
+      <p class="mt-3 text-4xl font-extrabold text-gray-900">
+        {{ total_messages_sent|default:"0" }}
+      </p>
+      <p class="mt-1 text-xs text-gray-500">Lifetime across your hospital</p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow p-6 border border-gray-100">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-medium text-gray-600">Delivery Success Rate</h3>
+        <i class="fas fa-check-circle text-green-500 text-xl"></i>
+      </div>
+      <p class="mt-3 text-4xl font-extrabold text-gray-900">
+        {{ delivery_success_rate|default:"0" }}<span class="text-2xl font-bold">%</span>
+      </p>
+      <p class="mt-1 text-xs text-gray-500">Last 7 days</p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow p-6 border border-gray-100">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-medium text-gray-600">Active Recipients</h3>
+        <i class="fas fa-users text-blue-500 text-xl"></i>
+      </div>
+      <p class="mt-3 text-4xl font-extrabold text-gray-900">
+        {{ active_recipients|default:"0" }}
+      </p>
+      <p class="mt-1 text-xs text-gray-500">Unique phone numbers</p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow p-6 border border-gray-100">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-medium text-gray-600">Message Categories Used</h3>
+        <i class="fas fa-tags text-yellow-500 text-xl"></i>
+      </div>
+      <p class="mt-3 text-4xl font-extrabold text-gray-900">
+        {{ message_categories_used|default:"0" }}
+      </p>
+      <p class="mt-1 text-xs text-gray-500">Distinct categories</p>
+    </div>
+  </section>
+
+  <!-- Charts (auto-hide if no data passed) -->
+  <section id="charts_section" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <!-- Recipients by Group -->
+    <div id="card_group_chart" class="bg-white rounded-xl shadow p-6 border border-gray-100">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-gray-900">Recipients by Group</h3>
+        <i class="fas fa-chart-pie text-indigo-500"></i>
+      </div>
+      <div class="mt-4 relative">
+        <canvas id="groupChart" height="160"></canvas>
+        <p id="groupChartEmpty" class="hidden mt-4 text-sm text-gray-500">No data to display.</p>
+      </div>
+    </div>
+
+    <!-- Delivery Status (last 7 days) -->
+    <div id="card_status_chart" class="bg-white rounded-xl shadow p-6 border border-gray-100">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-gray-900">Delivery Status (7 days)</h3>
+        <i class="fas fa-signal text-green-600"></i>
+      </div>
+      <div class="mt-4 relative">
+        <canvas id="statusChart" height="160"></canvas>
+        <p id="statusChartEmpty" class="hidden mt-4 text-sm text-gray-500">No data to display.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Subtle tips when there’s no activity -->
+  <section class="bg-white rounded-xl shadow p-6 border border-gray-100">
+    <h3 class="text-lg font-bold text-gray-900 mb-3 flex items-center">
+      <i class="fas fa-lightbulb text-yellow-400 mr-3"></i> Quick Tips
+    </h3>
+    <ul class="list-disc pl-6 text-sm text-gray-700 space-y-1">
+      <li>Use <span class="font-semibold">Categories</span> to keep messages consistent and fast.</li>
+      <li>Filter recipients by <span class="font-semibold">Group</span> when composing to target the right audience.</li>
+      <li>Check <span class="font-semibold">Logs</span> to confirm delivery and troubleshoot failures.</li>
+    </ul>
+  </section>
+
+  <!-- Chart.js – loaded only on dashboard -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    (function () {
+      // Expect optional context variables; fall back to empty arrays
+      var groupLabels  = [];
+      var groupCounts  = [];
+      var statusLabels = [];
+      var statusCounts = [];
+
+      try {
+        groupLabels  = JSON.parse('{{ group_labels|default:"[]"|escapejs }}');
+        groupCounts  = JSON.parse('{{ group_counts|default:"[]"|escapejs }}');
+        statusLabels = JSON.parse('{{ status_labels|default:"[]"|escapejs }}');
+        statusCounts = JSON.parse('{{ status_counts|default:"[]"|escapejs }}');
+      } catch (e) {
+        // If parsing fails, keep defaults (charts will hide)
+      }
+
+      // Helpers
+      function hasData(labels, data) {
+        return Array.isArray(labels) && labels.length && Array.isArray(data) && data.some(function (n){ return Number(n) > 0; });
+      }
+      function hideCard(cardId, emptyId) {
+        var card = document.getElementById(cardId);
+        var empty = document.getElementById(emptyId);
+        if (card && empty) {
+          var canvas = card.querySelector('canvas');
+          if (canvas) canvas.classList.add('hidden');
+          empty.classList.remove('hidden');
+        }
+      }
+
+      // Recipients by Group (Doughnut)
+      if (hasData(groupLabels, groupCounts)) {
+        var ctx1 = document.getElementById('groupChart').getContext('2d');
+        new Chart(ctx1, {
+          type: 'doughnut',
+          data: {
+            labels: groupLabels,
+            datasets: [{
+              data: groupCounts
+            }]
+          },
+          options: {
+            plugins: {
+              legend: { position: 'bottom' }
+            },
+            cutout: '60%'
+          }
+        });
+      } else {
+        hideCard('card_group_chart', 'groupChartEmpty');
+      }
+
+      // Delivery Status (Doughnut)
+      if (hasData(statusLabels, statusCounts)) {
+        var ctx2 = document.getElementById('statusChart').getContext('2d');
+        new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: statusLabels,
+            datasets: [{
+              data: statusCounts
+            }]
+          },
+          options: {
+            plugins: {
+              legend: { position: 'bottom' }
+            },
+            cutout: '60%'
+          }
+        });
+      } else {
+        hideCard('card_status_chart', 'statusChartEmpty');
+      }
+    })();
+  </script>
+{% endblock %}

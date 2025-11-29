@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Healthline SMS – Patient-safe messaging that gets read</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"/>
+
+  <style>
+    body{
+      background:#f7fafc;color:#4a5568;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";
+      line-height:1.6
+    }
+    .container{max-width:1152px}
+    .header-nav{display:none}
+    .header-nav.active{display:flex}
+    @media (max-width:767px){
+      .mobile-menu-button{display:block}
+      .header-nav{
+        flex-direction:column;position:absolute;top:100%;left:0;width:100%;
+        background:#fff;padding:1rem 0;border-top:1px solid #e2e8f0;
+        box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -1px rgba(0,0,0,.06)
+      }
+      .header-nav a{padding:.75rem 1rem;width:100%}
+    }
+    @media (min-width:768px){
+      .header-nav{display:flex!important;flex-direction:row;position:static;width:auto;background:transparent;padding:0;border:none;box-shadow:none}
+      .mobile-menu-button{display:none}
+    }
+    .transition-transform{transition:transform .3s cubic-bezier(.4,0,.2,1)}
+    .hover\:scale-105:hover{transform:scale(1.05)}
+    .transition-colors{transition:background-color .3s, border-color .3s, color .3s, fill .3s, stroke .3s}
+    /* decorative gradient divides */
+    .gradient-band{
+      background:linear-gradient(90deg, rgba(79,70,229,.08) 0%, rgba(99,102,241,.08) 50%, rgba(147,51,234,.08) 100%);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased text-gray-800">
+
+<header class="bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/70 shadow-sm py-4 mb-8 sticky top-0 z-50">
+  <div class="container mx-auto px-4 flex justify-between items-center">
+    <div class="text-2xl font-bold text-indigo-600">Healthline SMS</div>
+    <button class="mobile-menu-button md:hidden p-2 rounded-md text-gray-500 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500"
+            aria-controls="mobile-menu" aria-expanded="false" onclick="toggleMobileMenu()">
+      <span class="sr-only">Open main menu</span>
+      <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none"
+           viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+    <nav id="mobile-menu" class="header-nav space-x-4 items-center md:flex hidden md:space-x-4">
+      <a href="#features" class="text-gray-600 hover:text-indigo-600 font-medium no-underline nav-link">Features</a>
+      <a href="#faq" class="text-gray-600 hover:text-indigo-600 font-medium no-underline nav-link">FAQ</a>
+      <a href="#register" class="bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-700 no-underline nav-link">Register</a>
+      <a href="/login" class="text-gray-600 hover:text-indigo-600 font-medium no-underline">Login</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container mx-auto px-4">
+
+  <section class="bg-white rounded-3xl shadow-xl p-8 lg:p-12 mb-10 border border-gray-200">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+      <div>
+        <h1 class="text-4xl lg:text-5xl font-extrabold text-gray-900 leading-tight">
+          Patient-Safe SMS for Healthcare Communication
+        </h1>
+        <p class="mt-4 text-lg text-gray-600">
+          Effortlessly send timely appointment reminders, follow-ups, and updates directly to patients, cutting through the noise and reducing no-shows.
+        </p>
+
+        <div class="mt-8 flex flex-wrap gap-4">
+          <a href="#register" class="inline-flex items-center px-6 py-3 rounded-xl text-white bg-indigo-600 hover:bg-indigo-700 font-semibold text-lg no-underline shadow-lg transform transition-transform hover:scale-105 nav-link">
+            <i class="fas fa-user-plus mr-2"></i> Register Now
+          </a>
+          <a href="#screens" class="inline-flex items-center px-6 py-3 rounded-xl text-indigo-700 bg-indigo-50 hover:bg-indigo-100 font-semibold text-lg no-underline transition-colors nav-link">
+            <i class="fas fa-play-circle mr-2"></i> See a Quick Demo
+          </a>
+        </div>
+
+        <div class="mt-6 text-sm text-gray-500 space-x-4">
+          <span class="inline-flex items-center"><i class="fas fa-check text-green-500 mr-2"></i>Secure & audited</span>
+          <span class="inline-flex items-center"><i class="fas fa-hands-helping text-green-500 mr-2"></i>Easy data migration</span>
+        </div>
+      </div>
+
+      <div class="rounded-3xl border border-gray-200 shadow-xl bg-gradient-to-br from-indigo-50 to-purple-50 p-6">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="h-28 rounded-2xl bg-white border border-gray-100 shadow-sm flex flex-col items-center justify-center p-2">
+            <i class="fas fa-paper-plane text-indigo-500 text-3xl"></i>
+            <span class="text-xs text-gray-600 mt-2 text-center">Compose</span>
+          </div>
+          <div class="h-28 rounded-2xl bg-white border border-gray-100 shadow-sm flex flex-col items-center justify-center p-2">
+            <i class="fas fa-users text-indigo-500 text-3xl"></i>
+            <span class="text-xs text-gray-600 mt-2 text-center">Select Group</span>
+          </div>
+          <div class="h-28 rounded-2xl bg-white border border-gray-100 shadow-sm flex flex-col items-center justify-center p-2">
+            <i class="fas fa-clipboard-list text-indigo-500 text-3xl"></i>
+            <span class="text-xs text-gray-600 mt-2 text-center">Track</span>
+          </div>
+          <div class="col-span-3 h-28 rounded-2xl bg-white border border-gray-100 shadow-sm flex items-center justify-center p-4 text-center">
+            <span class="text-sm text-gray-600">Clean, simple workflow: compose → select group → send → track</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="gradient-band rounded-2xl h-3 mb-10"></div>
+
+  <section id="features" class="rounded-3xl shadow-xl p-8 lg:p-12 mb-10 border border-slate-800 bg-slate-900 text-slate-100">
+    <h2 class="text-3xl font-bold text-center mb-2">How We Solve Your Communication Challenges</h2>
+    <p class="text-center text-slate-300 mb-10">Save time, improve outcomes, and protect patient data.</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="rounded-2xl p-6 border border-slate-700 bg-slate-800/60 shadow-md text-center">
+        <i class="fas fa-calendar-check text-4xl text-indigo-400 mb-4"></i>
+        <h4 class="font-bold text-xl text-white">Reduce No-Shows</h4>
+        <p class="mt-2 text-slate-300">Automated reminders and follow-ups keep schedules full and on time.</p>
+      </div>
+      <div class="rounded-2xl p-6 border border-slate-700 bg-slate-800/60 shadow-md text-center">
+        <i class="fas fa-clock text-4xl text-indigo-400 mb-4"></i>
+        <h4 class="font-bold text-xl text-white">Free Up Staff Time</h4>
+        <p class="mt-2 text-slate-300">Templates, cohorts, and quick send—minutes, not hours.</p>
+      </div>
+      <div class="rounded-2xl p-6 border border-slate-700 bg-slate-800/60 shadow-md text-center">
+        <i class="fas fa-shield-alt text-4xl text-indigo-400 mb-4"></i>
+        <h4 class="font-bold text-xl text-white">Protect Patient Data</h4>
+        <p class="mt-2 text-slate-300">Role-based access, audit trails, and export controls by design.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+    <div class="rounded-3xl shadow-xl p-8 border border-slate-800 bg-slate-900 text-slate-100">
+      <h2 class="text-2xl font-bold mb-4 flex items-center">
+        <i class="fas fa-check-circle text-indigo-400 mr-3"></i> Key Features
+      </h2>
+      <ul class="space-y-4 text-slate-300">
+        <li class="flex items-start"><i class="fas fa-users mt-1 mr-3 text-indigo-400"></i> <b class="text-white">Recipient Groups:</b>&nbsp;Target cohorts for precise messaging.</li>
+        <li class="flex items-start"><i class="fas fa-file-alt mt-1 mr-3 text-indigo-400"></i> <b class="text-white">Custom Templates:</b>&nbsp;Pre-approved, reusable content.</li>
+        <li class="flex items-start"><i class="fas fa-file-excel mt-1 mr-3 text-indigo-400"></i> <b class="text-white">Excel Import/Export:</b>&nbsp;One-click migration.</li>
+        <li class="flex items-start"><i class="fas fa-truck mt-1 mr-3 text-indigo-400"></i> <b class="text-white">Delivery Tracking:</b>&nbsp;Real-time status & logs.</li>
+        <li class="flex items-start"><i class="fas fa-user-shield mt-1 mr-3 text-indigo-400"></i> <b class="text-white">Role-Based Access:</b>&nbsp;Granular permissions.</li>
+      </ul>
+    </div>
+
+    <div class="rounded-3xl shadow-xl p-8 border border-gray-200 bg-white">
+      <h2 class="text-2xl font-bold text-gray-900 mb-4 flex items-center">
+        <i class="fas fa-chart-line text-indigo-500 mr-3"></i> Proven Outcomes
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 text-center">
+        <div>
+          <div class="text-4xl font-extrabold text-indigo-600">10–30%</div>
+          <div class="text-gray-600">fewer no-shows</div>
+        </div>
+        <div>
+          <div class="text-4xl font-extrabold text-indigo-600">Minutes</div>
+          <div class="text-gray-600">to send messages</div>
+        </div>
+        <div>
+          <div class="text-4xl font-extrabold text-indigo-600">Full logs</div>
+          <div class="text-gray-600">for every message</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rounded-3xl shadow-xl p-8 lg:p-12 mb-10 border border-gray-200 bg-gradient-to-br from-indigo-50 via-white to-purple-50">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6 text-center">Who We Help</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="bg-white rounded-xl p-6 border border-gray-100">
+        <h4 class="font-semibold text-gray-900 text-lg mb-1">Mother & Baby Care</h4>
+        <p class="text-gray-700 text-sm">Check-ins, education, and appointment reminders.</p>
+      </div>
+      <div class="bg-white rounded-xl p-6 border border-gray-100">
+        <h4 class="font-semibold text-gray-900 text-lg mb-1">Chronic Care</h4>
+        <p class="text-gray-700 text-sm">Adherence nudges and essential follow-ups.</p>
+      </div>
+      <div class="bg-white rounded-xl p-6 border border-gray-100">
+        <h4 class="font-semibold text-gray-900 text-lg mb-1">Emergency Alerts</h4>
+        <p class="text-gray-700 text-sm">Urgent updates & service notices—fast.</p>
+      </div>
+      <div class="bg-white rounded-xl p-6 border border-gray-100">
+        <h4 class="font-semibold text-gray-900 text-lg mb-1">Community Outreach</h4>
+        <p class="text-gray-700 text-sm">Vaccine drives, health camps & initiatives.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="rounded-3xl shadow-xl p-8 lg:p-12 mb-10 border border-slate-800 bg-slate-900 text-slate-100">
+    <h2 class="text-2xl font-bold mb-6 text-center">Frequently Asked Questions</h2>
+    <dl class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div>
+        <dt class="font-semibold text-white">Can patients reply to messages?</dt>
+        <dd class="text-slate-300 mt-2">Yes—configure two-way messaging by plan & provider to maintain dialogue.</dd>
+      </div>
+      <div>
+        <dt class="font-semibold text-white">Is it easy to migrate existing lists?</dt>
+        <dd class="text-slate-300 mt-2">Absolutely. Built-in Excel import/export and guided onboarding.</dd>
+      </div>
+      <div>
+        <dt class="font-semibold text-white">How do we track success?</dt>
+        <dd class="text-slate-300 mt-2">Detailed delivery logs per message and cohort performance insights.</dd>
+      </div>
+      <div>
+        <dt class="font-semibold text-white">What security features protect data?</dt>
+        <dd class="text-slate-300 mt-2">Role-based access, full audit trails, and export controls by default.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section id="register" class="rounded-2xl p-8 mb-10 border border-indigo-200 bg-gradient-to-r from-indigo-600 via-indigo-500 to-indigo-400 text-white text-center">
+    <h3 class="text-2xl font-bold">Ready to cut no-shows and boost patient engagement?</h3>
+    <p class="mt-2 text-indigo-100">Get started in minutes. Your team will love how simple it is.</p>
+    <div class="flex flex-col md:flex-row justify-center items-center gap-4 mt-6">
+      <a href="{% url 'messaging:register' %}" class="px-6 py-3 bg-white text-indigo-700 rounded-lg shadow-lg hover:bg-indigo-50 font-semibold text-lg no-underline">
+        Register
+      </a>
+      <a href="{% url 'messaging:login' %}" class="px-6 py-3 bg-indigo-700/40 border border-white/30 text-white rounded-lg shadow-md hover:bg-indigo-700/60 font-semibold text-lg no-underline">
+        Login
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="bg-gray-900 text-gray-300 py-10 mt-10">
+  <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
+    <!-- Brand / blurb -->
+    <div class="space-y-4">
+      <h3 class="text-xl font-bold text-white">Healthline SMS</h3>
+      <p class="text-sm text-gray-400">
+        Patient-safe messaging that gets read. We help healthcare providers communicate efficiently
+        and securely with their patients.
+      </p>
+    </div>
+
+    <!-- Quick links -->
+    <div class="space-y-4">
+      <h4 class="text-lg font-semibold text-white">Quick Links</h4>
+      <ul class="space-y-2 text-sm">
+        <li><a href="#features" class="hover:text-white transition-colors duration-300 nav-link">Features</a></li>
+        <li><a href="#faq" class="hover:text-white transition-colors duration-300 nav-link">FAQ</a></li>
+        <li><a href="#register" class="hover:text-white transition-colors duration-300 nav-link">Register</a></li>
+        <li><a href="/login" class="hover:text-white transition-colors duration-300">Login</a></li>
+        <!-- New legal links -->
+        <!-- inside your existing <footer> ... Quick Links list -->
+        <li><a href="{% url 'messaging:terms' %}" class="hover:text-white transition-colors duration-300">Terms &amp; Conditions</a></li>
+        <li><a href="{% url 'messaging:privacy' %}" class="hover:text-white transition-colors duration-300">Privacy Policy</a></li>
+      </ul>
+    </div>
+
+    <!-- Contact / social -->
+    <div class="space-y-4">
+      <h4 class="text-lg font-semibold text-white">Contact Us</h4>
+      <p class="text-sm">
+        Email:
+        <a href="mailto:support@healthlinesms.com"
+           class="hover:text-white transition-colors duration-300">
+          support@healthlinesms.com
+        </a>
+      </p>
+
+      <div class="flex justify-center md:justify-start space-x-4 mt-4">
+        <a href="https://x.com/healthlinesms"
+           aria-label="X (Twitter) — opens in a new tab"
+           target="_blank" rel="noopener"
+           class="hover:text-white transition-colors duration-300">
+          <i class="fab fa-twitter text-xl"></i>
+        </a>
+        <a href="https://www.linkedin.com/company/healthlinesms"
+           aria-label="LinkedIn — opens in a new tab"
+           target="_blank" rel="noopener"
+           class="hover:text-white transition-colors duration-300">
+          <i class="fab fa-linkedin-in text-xl"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container mx-auto px-4 mt-8 text-center text-sm border-t border-gray-800 pt-6">
+    <p class="text-gray-500">&copy; 2024 Healthline SMS. All rights reserved.</p>
+  </div>
+</footer>
+
+
+<button id="back-to-top" aria-label="Back to top"
+        class="fixed bottom-6 right-6 z-50 p-3 rounded-full bg-indigo-600 text-white shadow-lg transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 hidden">
+  <i class="fas fa-arrow-up text-xl"></i>
+</button>
+
+<script>
+  function toggleMobileMenu() {
+    document.getElementById('mobile-menu').classList.toggle('active');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const backToTopBtn = document.getElementById('back-to-top');
+    const header = document.querySelector('header');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const headerHeight = header ? header.offsetHeight : 0;
+
+    // Show/hide the "back to top" button based on scroll position
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) {
+        backToTopBtn.classList.remove('hidden');
+      } else {
+        backToTopBtn.classList.add('hidden');
+      }
+    });
+
+    // Smoothly scroll to the top when the button is clicked
+    backToTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Smooth scroll for anchor links, and close the mobile menu on click
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const href = this.getAttribute('href');
+        
+        // Allow external links (like /login) or empty links to work normally
+        if (!href || href === '#' || href.startsWith('/')) {
+          return;
+        }
+        
+        e.preventDefault();
+        const targetElement = document.querySelector(href);
+        
+        if (targetElement) {
+          // Calculate position, offsetting for the sticky header
+          const targetPosition = targetElement.offsetTop - headerHeight - 20;
+          window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+          
+          // **IMPROVEMENT**: Close the mobile menu after clicking a link
+          if (mobileMenu && mobileMenu.classList.contains('active')) {
+            mobileMenu.classList.remove('active');
+          }
+        }
+      });
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}Settings – Healthline SMS{% endblock %}
+
+{% block content %}
+<section class="bg-white rounded-xl shadow p-6 mb-8 border border-gray-100">
+  <div class="flex items-start justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold">Settings</h1>
+      <p class="text-sm text-gray-500">
+        Hospital: <span class="font-semibold">{{ staff.hospital.name }}</span>
+      </p>
+    </div>
+  </div>
+
+  {% if messages %}
+    <div class="space-y-3 mb-6">
+      {% for message in messages %}
+        {% with t=message.tags %}
+          <div class="border rounded px-3 py-2 text-sm
+            {% if 'success' in t %} border-green-200 bg-green-50 text-green-700
+            {% elif 'error' in t %} border-red-200 bg-red-50 text-red-700
+            {% elif 'warning' in t %} border-yellow-200 bg-yellow-50 text-yellow-800
+            {% else %} border-blue-200 bg-blue-50 text-blue-700 {% endif %}">
+            {{ message }}
+          </div>
+        {% endwith %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- PROFILE (one form, one button) -->
+  <div class="bg-gray-50 p-6 rounded-xl border border-gray-100 mb-8">
+    <h2 class="text-xl font-semibold mb-4 flex items-center">
+      <i class="fas fa-id-card text-indigo-500 mr-3"></i> Profile
+    </h2>
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">First name</label>
+        {{ profile_form.first_name }}
+        {% if profile_form.first_name.errors %}
+          <div class="text-red-600 text-sm mt-1">{{ profile_form.first_name.errors }}</div>
+        {% endif %}
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Last name</label>
+        {{ profile_form.last_name }}
+        {% if profile_form.last_name.errors %}
+          <div class="text-red-600 text-sm mt-1">{{ profile_form.last_name.errors }}</div>
+        {% endif %}
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Email</label>
+        {{ profile_form.email }}
+        {% if profile_form.email.errors %}
+          <div class="text-red-600 text-sm mt-1">{{ profile_form.email.errors }}</div>
+        {% endif %}
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">New password (optional)</label>
+        <div class="relative">
+          {{ profile_form.password }}
+          <button type="button" id="togglePwd"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500"
+                  aria-label="Toggle password visibility">
+            <i class="far fa-eye" id="togglePwdIcon"></i>
+          </button>
+        </div>
+        {% if profile_form.password.errors %}
+          <div class="text-red-600 text-sm mt-1">{{ profile_form.password.errors }}</div>
+        {% endif %}
+        <p class="text-xs text-gray-500 mt-1">Leave blank to keep your current password.</p>
+      </div>
+
+      <button type="submit" name="profile_submit"
+              class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition">
+        Save Profile
+      </button>
+    </form>
+  </div>
+
+  {% if is_admin %}
+  <!-- HOSPITAL (one form, one button; name is read-only) -->
+  <div class="bg-gray-50 p-6 rounded-xl border border-gray-100 mb-8">
+    <h2 class="text-xl font-semibold mb-4 flex items-center">
+      <i class="fas fa-hospital text-green-500 mr-3"></i> Hospital Settings
+    </h2>
+
+    <div class="mb-4">
+      <label class="block text-sm text-gray-600 mb-1">Hospital Name (read-only)</label>
+      <input type="text" value="{{ staff.hospital.name }}"
+             class="w-full rounded border border-gray-200 p-2 bg-gray-100 cursor-not-allowed" disabled>
+    </div>
+
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Hospital Email</label>
+        {{ hospital_form.contact_email }}
+        {% if hospital_form.contact_email.errors %}
+          <div class="text-red-600 text-sm mt-1">{{ hospital_form.contact_email.errors }}</div>
+        {% endif %}
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Contact Phone</label>
+        {{ hospital_form.contact_phone }}
+        {% if hospital_form.contact_phone.errors %}
+          <div class="text-red-600 text-sm mt-1">{{ hospital_form.contact_phone.errors }}</div>
+        {% endif %}
+      </div>
+
+      <button type="submit" name="hospital_submit"
+              class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+        Save Hospital Settings
+      </button>
+    </form>
+  </div>
+
+  <!-- MESSAGING (unchanged pattern) -->
+  <div class="bg-gray-50 p-6 rounded-xl border border-gray-100">
+    <h2 class="text-xl font-semibold mb-4 flex items-center">
+      <i class="fas fa-cogs text-purple-500 mr-3"></i> Messaging Settings
+    </h2>
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Provider</label>
+        {{ messaging_form.provider }}
+        {% if messaging_form.provider.errors %}
+          <div class="text-red-600 text-sm mt-1">{{ messaging_form.provider.errors }}</div>
+        {% endif %}
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">API Key</label>
+        {{ messaging_form.api_key }}
+        {% if messaging_form.api_key.errors %}
+          <div class="text-red-600 text-sm mt-1">{{ messaging_form.api_key.errors }}</div>
+        {% endif %}
+      </div>
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Sender ID</label>
+        {{ messaging_form.sender_id }}
+        {% if messaging_form.sender_id.errors %}
+          <div class="text-red-600 text-sm mt-1">{{ messaging_form.sender_id.errors }}</div>
+        {% endif %}
+      </div>
+
+      <button type="submit" name="messaging_submit"
+              class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition">
+        Save Messaging Settings
+      </button>
+    </form>
+  </div>
+  {% endif %}
+</section>
+
+<!-- Password eye toggle -->
+<script>
+  (function() {
+    const input = document.getElementById('id_profile_password');
+    const btn = document.getElementById('togglePwd');
+    const icon = document.getElementById('togglePwdIcon');
+    if (!input || !btn || !icon) return;
+    btn.addEventListener('click', function () {
+      const isPw = input.getAttribute('type') === 'password';
+      input.setAttribute('type', isPw ? 'text' : 'password');
+      icon.classList.toggle('fa-eye');
+      icon.classList.toggle('fa-eye-slash');
+    });
+  })();
+</script>
+{% endblock %}

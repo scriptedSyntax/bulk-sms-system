@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+{% block title %}Send Message – Healthline SMS{% endblock %}
+
+{% block content %}
+  <section class="bg-white rounded-xl shadow p-6 mb-8 border border-gray-100">
+    <div class="flex items-center justify-between flex-wrap gap-3">
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 flex items-center">
+        <i class="fas fa-sms text-indigo-500 mr-3"></i>
+        Send Message
+      </h2>
+      <a
+        href="{% url 'messaging:dashboard' %}"
+        class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 no-underline"
+      >
+        <i class="fas fa-arrow-left mr-2"></i> Back to Dashboard
+      </a>
+    </div>
+
+    {% if preselected_mode %}
+      <div class="mt-4 rounded-md bg-blue-50 border border-blue-200 p-4 text-sm text-blue-800">
+        <i class="fas fa-info-circle mr-2"></i>
+        You’re composing a message to <strong>{{ preselected_count }}</strong> preselected recipient{{ preselected_count|pluralize }} from the Recipient List.
+      </div>
+    {% endif %}
+
+    <p class="text-gray-700 mt-2">Craft and send SMS messages to selected recipients.</p>
+
+    <form method="post" class="space-y-6 mt-6">
+      {% csrf_token %}
+
+      <!-- Message Category -->
+      <div>
+        <label for="{{ form.category.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+          Category
+        </label>
+        {{ form.category }}
+        {% if form.category.errors %}
+          {% for error in form.category.errors %}
+            <p class="mt-2 text-sm text-red-600">{{ error }}</p>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      <!-- Message Body -->
+      <div>
+        <label for="{{ form.message.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+          {{ form.message.label }}
+        </label>
+        {{ form.message }}
+
+        <!-- placeholders hint + character counter -->
+        <div class="flex items-center justify-between mt-1 text-xs">
+          <div id="placeholders_hint" class="text-gray-500"></div>
+          <div id="char_counter" class="text-gray-500">0 / 160</div>
+        </div>
+
+        {% if form.message.errors %}
+          {% for error in form.message.errors %}
+            <p class="mt-2 text-sm text-red-600">{{ error }}</p>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      <hr class="my-6 border-gray-200">
+
+      {% if not preselected_mode %}
+      <!-- Group Filter (hidden when preselected_mode) -->
+      <div>
+        <label for="group_filter" class="block text-sm font-medium text-gray-700 mb-1">Filter by Recipient Group</label>
+        <select
+          id="group_filter"
+          name="group"
+          class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+        >
+          <option value="all" {% if selected_group == 'all' %}selected{% endif %}>All Groups</option>
+          <option value="General" {% if selected_group == 'General' %}selected{% endif %}>General</option>
+          <option value="Mother and Baby Care" {% if selected_group == 'Mother and Baby Care' %}selected{% endif %}>Mother and Baby Care</option>
+          <option value="Chronic Disease Management" {% if selected_group == 'Chronic Disease Management' %}selected{% endif %}>Chronic Disease Management</option>
+          <option value="Physiotherapy and Rehabilitation" {% if selected_group == 'Physiotherapy and Rehabilitation' %}selected{% endif %}>Physiotherapy and Rehabilitation</option>
+          <option value="Palliative and Elderly Care" {% if selected_group == 'Palliative and Elderly Care' %}selected{% endif %}>Palliative and Elderly Care</option>
+          <option value="Emergency Care" {% if selected_group == 'Emergency Care' %}selected{% endif %}>Emergency Care</option>
+          <option value="Custom Care" {% if selected_group == 'Custom Care' %}selected{% endif %}>Custom Care</option>
+        </select>
+      </div>
+      {% endif %}
+
+      <!-- Select All -->
+      <div class="flex items-center">
+        <input
+          type="checkbox"
+          id="select_all"
+          class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+        />
+        <label for="select_all" class="ml-2 block text-sm text-gray-900 font-medium">
+          Select All Recipients
+        </label>
+      </div>
+
+      <!-- Recipients -->
+      <div
+        id="recipients_container"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 bg-gray-50 p-4 rounded-lg border border-gray-200 max-h-64 overflow-y-auto"
+      >
+        {% for recipient in all_recipients %}
+          <div class="flex items-center recipient-item" data-group="{{ recipient.group }}">
+            <input
+              type="checkbox"
+              name="recipients"
+              id="recipient_{{ recipient.id }}"
+              value="{{ recipient.id }}"
+              {% if form.recipients.value and recipient.id in form.recipients.value %}checked{% endif %}
+              class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+            />
+            <label for="recipient_{{ recipient.id }}" class="ml-2 text-sm text-gray-700">
+              {{ recipient.name|default:"Unnamed" }} ({{ recipient.phone_number }})
+            </label>
+          </div>
+        {% endfor %}
+
+        {% if form.recipients.errors %}
+          {% for error in form.recipients.errors %}
+            <p class="mt-2 text-sm text-red-600 col-span-full">{{ error }}</p>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      <div class="pt-2">
+        <button
+          id="send_btn"
+          type="submit"
+          class="w-full py-3 px-6 bg-indigo-600 text-white rounded-lg shadow hover:bg-indigo-700 transition font-semibold inline-flex items-center justify-center"
+        >
+          <i class="fas fa-paper-plane mr-2"></i> Send Message
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Minimal input styling for Django default widgets -->
+  <style>
+    input[type="text"], input[type="tel"], input[type="email"], input[type="password"], textarea, select {
+      display: block; width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid #d1d5db; border-radius: 0.5rem;
+      font-size: 0.95rem; color: #111827;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+      outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.25);
+    }
+    ::placeholder { color: #9ca3af; }
+  </style>
+
+  <script>
+    // Select All: toggle only visible items
+    const selectAll = document.getElementById("select_all");
+    function visibleItems() {
+      return Array.from(document.querySelectorAll('#recipients_container .recipient-item'))
+        .filter(item => item.style.display !== "none");
+    }
+    if (selectAll) {
+      selectAll.addEventListener("change", function () {
+        const checked = this.checked;
+        visibleItems().forEach(item => {
+          const checkbox = item.querySelector('input[type=checkbox][name="recipients"]');
+          if (checkbox) checkbox.checked = checked;
+        });
+      });
+    }
+
+    // Group filter (disabled when preselected_mode in server context by hiding block)
+    const groupFilter = document.getElementById("group_filter");
+    if (groupFilter) {
+      groupFilter.addEventListener("change", function () {
+        const selectedGroup = this.value;
+        document.querySelectorAll(".recipient-item").forEach(function (item) {
+          if (selectedGroup === "all" || !selectedGroup || item.dataset.group === selectedGroup) {
+            item.style.display = "flex";
+          } else {
+            item.style.display = "none";
+          }
+        });
+        document.getElementById("select_all").checked = false;
+      });
+    }
+
+    // Templates + hints + 160-char counter
+    const MAX_CHARS = 160;
+    const categorySelect = document.getElementById("id_category");
+    const messageBox = document.getElementById("id_message");
+    const charCounter = document.getElementById("char_counter");
+    const sendBtn = document.getElementById("send_btn");
+    const placeholdersHint = document.getElementById("placeholders_hint");
+
+    const TEMPLATE_MAP = {
+      "Appointment Reminders": `Dear {name}, just a kind reminder about your appointment on {appointment_date} at {appointment_time} with {hospital_name}{location_optional}.
+Please come a little early if you can. If you need to reschedule, let us know—we’re happy to help.`,
+      "Health Tips": `{name_optional}A note from {hospital_name}: {tip}
+Small steps each day can make a big difference. We’re cheering you on.`,
+      "Lab Results Notifications": `Hello {name}, your {lab_test} results are now ready at {hospital_name}.
+From {available_date}, you may review them {next_step_optional}. If you have any questions, we’ll gladly walk through them with you.`,
+      "Vaccination Reminders": `Dear {name}, this is a gentle reminder from {hospital_name} about your {vaccine_name_optional} vaccination on {appointment_date}{appointment_time_optional}.
+Please bring your card if you have one. If you need a different time, we’ll help you find one.`,
+      "Emergency Alerts": `A helpful update from {hospital_name}: {gentle_alert}.
+If you need support or information, we’re here for you{support_line_optional}.`,
+      "Follow-up Care": `Hello {name}, we hope you’re feeling a little better each day. Your follow-up at {hospital_name} is on {appointment_date}{appointment_time_optional}{care_team_optional}.
+If anything feels uncomfortable or you need to adjust the time, please tell us—we’ll support you.`,
+      "Specialist Referrals": `Dear {name}, your care plan includes a visit with our {specialty} team at {hospital_name}.
+{booking_hint_optional}If you have questions or need help scheduling, we’ll make it easy for you.`
+    };
+
+    const PLACEHOLDER_HINTS = {
+      "General": "{name}, {hospital_name}, {custom_message}",
+      "Appointment Reminders": "{name}, {appointment_date}, {appointment_time}, {hospital_name}, {location_optional}",
+      "Health Tips": "{name_optional}, {hospital_name}, {tip}",
+      "Lab Results Notifications": "{name}, {lab_test}, {available_date}, {hospital_name}, {next_step_optional}",
+      "Vaccination Reminders": "{name}, {appointment_date}, {appointment_time_optional}, {hospital_name}, {vaccine_name_optional}",
+      "Emergency Alerts": "{hospital_name}, {gentle_alert}, {support_line_optional}",
+      "Follow-up Care": "{name}, {appointment_date}, {appointment_time_optional}, {hospital_name}, {care_team_optional}",
+      "Specialist Referrals": "{name}, {specialty}, {hospital_name}, {booking_hint_optional}"
+    };
+
+    function updateCharCounter() {
+      const len = (messageBox.value || "").length;
+      charCounter.textContent = `${len} / ${MAX_CHARS}`;
+      if (len > MAX_CHARS) {
+        charCounter.classList.remove("text-gray-500");
+        charCounter.classList.add("text-red-600", "font-semibold");
+        sendBtn.disabled = true;
+        sendBtn.classList.add("opacity-60", "cursor-not-allowed");
+      } else {
+        charCounter.classList.add("text-gray-500");
+        charCounter.classList.remove("text-red-600", "font-semibold");
+        sendBtn.disabled = false;
+        sendBtn.classList.remove("opacity-60", "cursor-not-allowed");
+      }
+    }
+
+    function applyTemplateIfAny() {
+      const cat = categorySelect ? categorySelect.value : "";
+      placeholdersHint.textContent = PLACEHOLDER_HINTS[cat] || "";
+      if (!cat || cat === "General") { updateCharCounter(); return; }
+      const tpl = TEMPLATE_MAP[cat];
+      if (tpl) { messageBox.value = tpl; }
+      updateCharCounter();
+    }
+
+    if (categorySelect && messageBox && charCounter) {
+      applyTemplateIfAny();
+      updateCharCounter();
+      categorySelect.addEventListener("change", applyTemplateIfAny);
+      messageBox.addEventListener("input", updateCharCounter);
+    }
+  </script>
+{% endblock %}
